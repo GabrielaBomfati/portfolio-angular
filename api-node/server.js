@@ -11,7 +11,7 @@ const PORTA = 3000;
 const SEGREDO = 'piso-na-cara-do-inimigo-de-bota-preta-cano-alto-com-salto-fino.';
 // Deixa outrra origem (o Angular na porta 4200) chamar esta API
 app.use(cors({
-    origin: 'https://solid-waddle-696p4pwx799qf55r4-4200.app.github.dev',
+    origin: 'https://solid-waddle-696p4pwx799qf55r4-5173.app.github.dev',
     credentials: true
 }));
 // Le o corpo JSON de POST e PUT e entrega em req.body. Sm isto, req.body e undefined.

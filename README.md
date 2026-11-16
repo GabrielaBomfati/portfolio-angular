@@ -721,3 +721,18 @@ Os projetos saíram do `App.jsx` e moram em `src/projetos.js`. A tela os desenha
 O formulário de contato (`src/Contato.jsx`) guarda o que a pessoa digita no estado, com `useState`.
 
 Ele ainda não envia nada: avisa e limpa os campos. O envio de verdade chega com a API.
+
+### Aula 27: os projetos vêm da API
+
+O front busca os projetos e o catálogo na API em Node, com `fetch` dentro de um `useEffect`.
+
+O endereço da API fica em `src/api.js`. O arquivo `src/projetos.js` saiu: os dados moram no banco.
+
+Para a tela mostrar os dados, a API precisa estar de pé, com a porta 3000 em Public.
+
+```bash
+sudo service mariadb start
+
+cd api-node
+
+node server.js
