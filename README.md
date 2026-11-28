@@ -704,35 +704,251 @@ Content-Type: application/json; charset=utf-8
 - Aula 23: Implementar CRUD de projetos.
 - Aula 24: Adicionar autenticação JWT, CRUD protegido e leitura de rascunhos.
 
-### Aula 25: o Portfolio em React
+### Aula 25: o Portfólio em React
 
-O front novo nasce em `portfolio-react/` (Vite + React), ao lado do Angular. Para rodar:
+O novo frontend foi criado na pasta `portfolio-react/`,
+utilizando Vite e React, ao lado do projeto Angular.
 
-    cd portfolio-react
-    npm install
-    npm run dev
+A interface foi organizada em componentes reutilizáveis,
+como Cabecalho, Rodape e CardProjeto. Os dados dos projetos
+são recebidos por props.
 
-A tela abre na porta 5173. Por enquanto os projetos sao fixos no `src/App.jsx`; a Aula 27 os traz da API.
+### Aula 26: estado, lista e formulário
 
-### Aula 26: estado, lista e formulario
+A lista de projetos utiliza `map` para renderizar os
+componentes CardProjeto, com uma `key` para identificar
+cada projeto.
 
-Os projetos saíram do `App.jsx` e moram em `src/projetos.js`. A tela os desenha com `map`.
-
-O formulário de contato (`src/Contato.jsx`) guarda o que a pessoa digita no estado, com `useState`.
-
-Ele ainda não envia nada: avisa e limpa os campos. O envio de verdade chega com a API.
+O formulário de contato (`src/Contato.jsx`) utiliza
+`useState` para armazenar os dados digitados.
+Ele ainda não envia os dados para a API.
 
 ### Aula 27: os projetos vêm da API
 
-O front busca os projetos e o catálogo na API em Node, com `fetch` dentro de um `useEffect`.
+O frontend busca os projetos e o catálogo de tecnologias
+na própria API Node.js, utilizando `fetch` e `useEffect`
+com uma lista de dependências vazia (`[]`).
 
-O endereço da API fica em `src/api.js`. O arquivo `src/projetos.js` saiu: os dados moram no banco.
+Os componentes apresentam mensagens de carregamento e erro,
+além de verificar `resposta.ok` antes de utilizar os dados.
 
-Para a tela mostrar os dados, a API precisa estar de pé, com a porta 3000 em Public.
+O endereço da API está configurado em `src/api.js`.
+Os dados são armazenados no banco MariaDB.
+
+### Aula 28: rotas, login e cadastro
+
+O frontend utiliza React Router e possui três rotas:
+
+| Caminho | Componente | Finalidade |
+|---|---|---|
+| `/` | Inicio | Exibir o portfólio |
+| `/gestao` | Gestao | Login e cadastro de projetos |
+| `*` | NaoEncontrada | Informar que o endereço não existe |
+
+O menu utiliza `Link`, permitindo navegar entre as páginas
+sem recarregar o documento inteiro.
+
+Na Gestão, o login envia o e-mail e a senha para a API
+(`POST /api/login`) e apresenta a mensagem de erro
+retornada pelo servidor quando as credenciais são inválidas.
+
+O token JWT é armazenado no `localStorage` e recuperado
+quando a página é carregada novamente.
+
+O botão Sair remove o token do navegador e do estado,
+retornando ao formulário de login.
+
+O componente NovoProjeto recebe o token por props e envia
+o cabeçalho `Authorization: Bearer <token>` ao cadastrar
+um projeto (`POST /api/projetos`).
+
+O formulário envia os cinco campos do contrato da API:
+
+- `nome`
+- `descricao`
+- `tecnologias`
+- `ano`
+- `link_github`
+
+Após um cadastro bem-sucedido, o formulário apresenta
+uma mensagem de confirmação e limpa os campos.
+
+## Como rodar o Portfólio React do zero
+
+O sistema depende de três programas: MariaDB, API Node.js
+e frontend React. Eles devem ser iniciados nessa ordem.
+
+### 1. Banco de dados MariaDB
+
+Na raiz do repositório:
 
 ```bash
 sudo service mariadb start
+```
 
+Na primeira instalação, preparar o banco e suas tabelas:
+
+```bash
+mysql -u root -p < sql/setup.sql
+sudo mariadb dwii_db < sql/usuarios.sql
+```
+
+Não execute novamente os scripts de instalação sobre
+um banco existente sem verificar seus efeitos.
+
+### 2. API Node.js — porta 3000
+
+Na raiz do repositório:
+
+```bash
 cd api-node
+npm install
+```
 
+Caso o proprietário ainda não esteja cadastrado,
+criar o usuário:
+
+```bash
+node criar-usuario.js "seu-email" "sua-senha"
+```
+
+Substituir pelos dados do proprietário, sem publicar
+as credenciais no repositório.
+
+Iniciar a API:
+
+```bash
 node server.js
+```
+
+Manter o terminal aberto.
+
+No GitHub Codespaces, configurar a porta 3000 como Public,
+conforme o ambiente utilizado na atividade, e conferir
+o endereço da API em `portfolio-react/src/api.js`.
+
+### 3. Frontend React — porta 5173
+
+Abrir outro terminal, na raiz do repositório:
+
+```bash
+cd portfolio-react
+npm install
+npm run dev
+```
+
+Abrir o endereço disponibilizado pelo Vite na porta 5173.
+
+Com os três programas funcionando, será possível consultar
+os projetos, visualizar o catálogo, realizar login e
+cadastrar novos projetos pela tela de Gestão.
+
+O frontend Angular e a API PHP foram preservados como
+histórico das atividades anteriores.
+## Aula 28 — Nível B
+
+A tela de Gestão apresenta uma lista dos projetos cadastrados,
+consultando a API com o token JWT.
+
+Cada projeto possui um botão Excluir, que envia uma requisição
+DELETE autenticada. Após a confirmação da API, o projeto é
+removido da lista por meio da atualização do estado, sem
+recarregar a página.
+
+Caso a API recuse a exclusão, a interface apresenta o motivo
+do erro. Em caso de resposta 401, a sessão é encerrada
+conforme implementado no nível A.
+
+Após cadastrar um novo projeto, a lista da Gestão também
+é atualizada automaticamente, sem precisar apertar F5.
+
+O catálogo de tecnologias apresenta três momentos:
+carregamento, erro e exibição dos dados recebidos da API.
+
+### Tabela: tela × pedido à API × precisa de token
+
+| Tela | Pedido à API | Precisa de token? |
+|---|---|---|
+| Início — Projetos | GET /api/projetos | Não |
+| Início — Catálogo | GET /api/tecnologias | Não |
+| Início — Contato | Não realiza pedido | Não |
+| Gestão — Login | POST /api/login | Não |
+| Gestão — Lista de projetos | GET /api/projetos/todos | Sim |
+| Gestão — Novo projeto | POST /api/projetos | Sim |
+| Gestão — Editar projeto | PUT /api/projetos/:id | Sim |
+| Gestão — Excluir projeto | DELETE /api/projetos/:id | Sim |
+| Gestão — Sair | Não realiza pedido | Não |
+| Página não encontrada | Não realiza pedido | Não |
+
+### O que este front ainda não faz
+
+1. O formulário de contato ainda não envia mensagens
+   para a API ou para um endereço de e-mail. Os dados
+   são tratados apenas na interface.
+
+2. O catálogo de tecnologias permite apenas a consulta
+   dos dados. O frontend React ainda não possui uma
+   interface para cadastrar, editar ou excluir tecnologias.
+
+## Aula 28 — Nível A
+
+A tela de Gestão permite cadastrar, listar, editar
+e excluir projetos.
+
+Cada projeto possui um botão Editar, que preenche
+automaticamente o formulário com seus cinco campos:
+nome, descrição, tecnologias, ano e link_github.
+
+O formulário é reutilizado para cadastro e edição.
+No cadastro, envia POST para /api/projetos.
+Na edição, envia PUT para /api/projetos/:id.
+As duas operações utilizam o token JWT.
+
+Após salvar uma edição, a lista é atualizada
+automaticamente, sem precisar recarregar a página.
+
+O botão Cancelar edição permite retornar ao formulário
+de cadastro sem salvar as alterações.
+
+### Tratamento da sessão expirada
+
+Quando uma operação de escrita (POST, PUT ou DELETE)
+recebe uma resposta 401 da API, o frontend:
+
+- Remove o token do localStorage.
+- Remove o token do estado.
+- Retorna automaticamente ao formulário de login.
+- Exibe o aviso: "Sua sessão expirou ou é inválida.
+  Faça login novamente."
+
+Outros erros continuam sendo apresentados na interface.
+
+### Lista vazia
+
+Quando a consulta à API é concluída com sucesso,
+mas não retorna nenhum projeto, as telas Início
+e Gestão apresentam a mensagem:
+
+"Nenhum projeto cadastrado."
+
+A mensagem não aparece durante o carregamento
+ou quando ocorre um erro na consulta.
+
+### Testes realizados
+
+- Cadastro de projetos com os cinco campos.
+- Exclusão de projetos sem recarregar a página.
+- Edição de projetos utilizando PUT.
+- Edição do projeto ID 41 com resposta 200 OK.
+- Simulação de token inválido no POST, PUT e DELETE.
+- Remoção automática do token após resposta 401.
+- Retorno ao login com aviso de sessão expirada.
+
+### Segurança: frontend e backend
+
+Esconder a tela de Gestão não protege os dados.
+Qualquer pessoa pode tentar acessar a API diretamente.
+O backend protege os dados pelo middleware autenticar,
+que valida o token JWT nas rotas protegidas.
+
+**Uso de IA:** Utilizei para auxiliar na organização e na clareza das informações do README, além de auxiliar na revisão de partes do código.
