@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import API from './api.js';
 
@@ -7,11 +6,14 @@ function Catalogo() {
   const [tecnologias, setTecnologias] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
+  const [copiaReserva, setCopiaReserva] = useState(false);
 
-  // buscarTecnologias: pede a lista para a API e guarda a resposta no estado.
+  // Pede a lista de tecnologias para a API.
   async function buscarTecnologias() {
     try {
-      const resposta = await fetch(API + '/api/tecnologias');
+      const resposta = await fetch(API + '/api/tecnologias', {
+        signal: AbortSignal.timeout(5000)
+      });
 
       if (!resposta.ok) {
         throw new Error('a API respondeu ' + resposta.status);
@@ -19,14 +21,34 @@ function Catalogo() {
 
       const dados = await resposta.json();
       setTecnologias(dados);
-    } catch (falha) {
-      setErro('Não deu para carregar as tecnologias: ' + falha.message);
-    }
+      setCopiaReserva(false);
 
-    setCarregando(false);
+    } catch (falha) {
+
+      // Se a API nao responder, busca a copia de reserva.
+      try {
+        const respostaReserva = await fetch(
+          import.meta.env.BASE_URL + 'tecnologias.json'
+        );
+
+        if (!respostaReserva.ok) {
+          throw new Error('Não foi possível carregar a cópia.');
+        }
+
+        const dadosReserva = await respostaReserva.json();
+        setTecnologias(dadosReserva);
+        setCopiaReserva(true);
+
+      } catch (falhaReserva) {
+        setErro('Não deu para carregar as tecnologias nem a cópia de reserva.');
+      }
+
+    } finally {
+      setCarregando(false);
+    }
   }
 
-  // O efeito roda uma única vez quando o componente é carregado.
+  // O efeito roda quando o componente e carregado.
   useEffect(() => {
     buscarTecnologias();
   }, []);
@@ -36,7 +58,19 @@ function Catalogo() {
       <h2>Catálogo de tecnologias</h2>
 
       {carregando && <p>Carregando tecnologias...</p>}
+
       {erro && <p className="erro">{erro}</p>}
+
+      {copiaReserva && (
+        <p className="aviso-reserva">
+          A API está indisponível. As tecnologias exibidas são
+          de uma cópia de reserva e podem estar desatualizadas.
+        </p>
+      )}
+
+      {!carregando && !erro && tecnologias.length === 0 && (
+        <p>Nenhuma tecnologia cadastrada.</p>
+      )}
 
       <ul>
         {tecnologias.map((t) => (

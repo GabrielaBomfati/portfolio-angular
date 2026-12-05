@@ -56,6 +56,7 @@ function NovoProjeto({
 
       const resposta = await fetch(endereco, {
         method: metodo,
+        signal: AbortSignal.timeout(5000),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ' + token,
@@ -70,8 +71,8 @@ function NovoProjeto({
             ? { status: projetoEditando.status }
             : {}),
         }),
-      });
-
+       });
+    
       // Se o token estiver vencido ou invalido, volta ao login.
       if (resposta.status === 401) {
         aoExpirar();
@@ -94,8 +95,17 @@ function NovoProjeto({
       aoCadastrar();
 
     } catch (falha) {
-      setErro('Não deu para salvar: ' + falha.message);
-    }
+  if (
+    falha instanceof TypeError ||
+    falha.name === 'TimeoutError' ||
+    falha.name === 'AbortError' ||
+    falha.name === 'SyntaxError'
+  ) {
+    setErro('Não foi possível salvar o projeto. Verifique se a API está funcionando.');
+  } else {
+    setErro('Não deu para salvar: ' + falha.message);
+  }
+}
   }
 
   // Cancela a edicao e volta ao formulario de cadastro.

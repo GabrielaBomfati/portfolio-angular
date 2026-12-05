@@ -13,36 +13,46 @@ function Gestao() {
   const [projetoEditando, setProjetoEditando] = useState(null);
 
   // Login.
-  async function entrar(e) {
-    e.preventDefault();
-    setErro('');
+async function entrar(e) {
+  e.preventDefault();
+  setErro('');
 
-    try {
-      const resposta = await fetch(API + '/api/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: email,
-          senha: senha,
-        }),
-      });
+  try {
+    const resposta = await fetch(API + '/api/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: email,
+        senha: senha,
+      }),
+      signal: AbortSignal.timeout(5000)
+    });
 
-      const dados = await resposta.json();
+    const dados = await resposta.json();
 
-      if (!resposta.ok) {
-        throw new Error(dados.erro);
-      }
+    if (!resposta.ok) {
+      throw new Error(dados.erro);
+    }
 
-      localStorage.setItem('token', dados.token);
-      setToken(dados.token);
-      setSenha('');
+    localStorage.setItem('token', dados.token);
+    setToken(dados.token);
+    setSenha('');
 
-    } catch (falha) {
-      setErro('Não deu para entrar: ' + falha.message);
+  } catch (falha) {
+    if (
+      falha instanceof TypeError ||
+      falha.name === 'TimeoutError' ||
+      falha.name === 'AbortError' ||
+      falha.name === 'SyntaxError'
+    ) {
+      setErro('Não foi possível conectar à API. Verifique se o servidor está funcionando e tente novamente.');
+    } else {
+      setErro('Não foi possível entrar: ' + falha.message);
     }
   }
+}
 
   // Sair da gestao.
   function sair() {

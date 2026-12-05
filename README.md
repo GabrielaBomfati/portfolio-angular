@@ -985,17 +985,18 @@ está pública, pois ela pode voltar para Private quando o Codespace
 | Tela ou funcionalidade | Com a API | Sem a API |
 |---|---|---|
 | Início - Projetos | Mostra os projetos atualizados do banco de dados. | Mostra os projetos de uma cópia de reserva, com um aviso de que podem estar desatualizados. |
-| Início - Catálogo | Mostra as tecnologias cadastradas no banco de dados. | Apresenta uma mensagem de erro ao carregar as tecnologias. |
+| Início - Catálogo | Mostra as tecnologias cadastradas no banco de dados. | Mostra as tecnologias de uma cópia de reserva, com um aviso de que podem estar desatualizadas. |
 | Início - Contato | O formulário funciona localmente, sem depender da API. | Continua funcionando normalmente, pois não depende da API. |
-| Gestão | Permite realizar login, cadastrar, editar e excluir projetos. | A tela abre, mas não é possível realizar as operações que dependem da API. |
+| Gestão | Permite realizar login, cadastrar, editar e excluir projetos. | A tela abre, mas as operações não funcionam e apresentam mensagens informando que a API está indisponível. |
 | Página Não Encontrada | Funciona normalmente. | Funciona normalmente, pois não depende da API. |
 
 ### Cópia de reserva
 
-A cópia de reserva dos projetos está no arquivo
-`portfolio-react/public/projetos.json`. Quando a API não responde,
-o site carrega os projetos desse arquivo e apresenta um aviso
-informando que os dados podem estar desatualizados.
+As cópias de reserva estão nos arquivos
+`portfolio-react/public/projetos.json` e
+`portfolio-react/public/tecnologias.json`.
+Quando a API não responde, o site carrega os dados desses arquivos
+e apresenta avisos informando que podem estar desatualizados.
 
 ### Endereço da API
 
@@ -1003,3 +1004,10 @@ O endereço da API está definido no arquivo `.env`, através da
 variável `VITE_API_URL`, que é utilizada no arquivo `src/api.js`.
 Caso o endereço seja alterado, é necessário gerar uma nova
 versão do front-end e publicar novamente o site.
+
+### Atualização dos projetos e do front-end
+
+Um projeto novo aparece no site sem precisar publicar novamente,
+pois os dados são buscados diretamente do banco através da API.
+Já uma alteração no CSS precisa de uma nova publicação, pois o
+GitHub Pages utiliza os arquivos gerados durante o build.

@@ -8,32 +8,47 @@ function ListaGestao({ token, atualizacao, aoEditar, aoExpirar }) {
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
 
-  // Buscar todos os projetos na API.
-  async function buscarProjetos() {
-    setCarregando(true);
-    setErro('');
+// Buscar todos os projetos na API.
+async function buscarProjetos() {
+  setCarregando(true);
+  setErro('');
 
-    try {
-      const resposta = await fetch(API + '/api/projetos/todos', {
-        headers: {
-          'Authorization': 'Bearer ' + token,
-        },
-      });
+  try {
+    const resposta = await fetch(API + '/api/projetos/todos', {
+      headers: {
+        'Authorization': 'Bearer ' + token,
+      },
+      signal: AbortSignal.timeout(5000)
+    });
 
-      const dados = await resposta.json();
-
-      if (!resposta.ok) {
-        throw new Error(dados.erro);
-      }
-
-      setProjetos();
-
-    } catch (falha) {
-      setErro('Não deu para carregar os projetos: ' + falha.message);
-    } finally {
-      setCarregando(false);
+    if (resposta.status === 401) {
+      aoExpirar();
+      return;
     }
+
+    const dados = await resposta.json();
+
+    if (!resposta.ok) {
+      throw new Error(dados.erro);
+    }
+
+    setProjetos(dados);
+
+  } catch (falha) {
+    if (
+      falha instanceof TypeError ||
+      falha.name === 'TimeoutError' ||
+      falha.name === 'AbortError' ||
+      falha.name === 'SyntaxError'
+    ) {
+      setErro('Não foi possível carregar os projetos. Verifique se a API está funcionando.');
+    } else {
+      setErro('Não deu para carregar os projetos: ' + falha.message);
+    }
+  } finally {
+    setCarregando(false);
   }
+}
 
   useEffect(() => {
     buscarProjetos();
@@ -45,12 +60,13 @@ function ListaGestao({ token, atualizacao, aoEditar, aoExpirar }) {
     setAviso('');
 
     try {
-      const resposta = await fetch(API + '/api/projetos/' + id, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': 'Bearer ' + token,
-        },
-      });
+     const resposta = await fetch(API + '/api/projetos/' + id, {
+  method: 'DELETE',
+  headers: {
+    'Authorization': 'Bearer ' + token,
+  },
+  signal: AbortSignal.timeout(5000)
+});
 
       // Se o token estiver vencido ou invalido, volta ao login.
       if (resposta.status === 401) {
@@ -70,11 +86,19 @@ function ListaGestao({ token, atualizacao, aoEditar, aoExpirar }) {
 
       setAviso('Projeto excluído com sucesso.');
 
-    } catch (falha) {
-      setErro('Não deu para excluir: ' + falha.message);
-    }
+   } catch (falha) {
+  if (
+    falha instanceof TypeError ||
+    falha.name === 'TimeoutError' ||
+    falha.name === 'AbortError' ||
+    falha.name === 'SyntaxError'
+  ) {
+    setErro('Não foi possível excluir o projeto. Verifique se a API está funcionando.');
+  } else {
+    setErro('Não deu para excluir: ' + falha.message);
   }
-
+}
+  }
   return (
     <section className="lista-gestao">
       <h3>Projetos cadastrados</h3>
