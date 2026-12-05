@@ -7,8 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
-  },
+    "preview": "vite preview",
+   "publicar": "vite build --base=/portfolio-angular/ --outDir ../docs --emptyOutDir && cp ../docs/index.html ../docs/404.html"
+  },  
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

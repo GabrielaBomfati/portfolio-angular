@@ -952,3 +952,30 @@ O backend protege os dados pelo middleware autenticar,
 que valida o token JWT nas rotas protegidas.
 
 **Uso de IA:** Utilizei para auxiliar na organização e na clareza das informações do README, além de auxiliar na revisão de partes do código.
+
+### Aula 29: O Portfólio publicado
+
+Site: https://GabrielaBomfati.github.io/portfolio-angular/
+
+O front-end do portfólio está publicado no GitHub Pages, que utiliza
+os arquivos da pasta `docs/` do repositório. A API e o banco de dados
+continuam funcionando no Codespace. Quando o Codespace está desligado,
+o site abre normalmente, mas apresenta uma mensagem de erro ao tentar
+carregar os projetos e o catálogo de tecnologias.
+
+Para publicar novamente após realizar alguma alteração no front-end,
+é necessário executar os seguintes comandos:
+
+```bash
+cd portfolio-react
+npm run publicar
+cd ..
+git add docs portfolio-react
+git commit -m "Publica o Portfolio"
+git push
+```
+
+Antes de apresentar o site para alguém, é necessário abrir o Codespace,
+iniciar o banco de dados e a API, além de verificar se a porta 3000
+está pública, pois ela pode voltar para Private quando o Codespace
+é reiniciado.
