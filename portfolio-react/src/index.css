@@ -19,3 +19,11 @@ button { background-color: #3b579d; color: #ffffff; border: 0; border-radius: 8p
 .aviso { color: #2e7d32; font-weight: bold; }
 .erro { color: #b91c1c; font-weight: bold; }
 .catalogo { margin-top: 32px; }
+.aviso-reserva {
+  background-color: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeeba;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 15px;
+}

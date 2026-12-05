@@ -979,3 +979,27 @@ Antes de apresentar o site para alguém, é necessário abrir o Codespace,
 iniciar o banco de dados e a API, além de verificar se a porta 3000
 está pública, pois ela pode voltar para Private quando o Codespace
 é reiniciado.
+
+### Com a API e sem a API
+
+| Tela ou funcionalidade | Com a API | Sem a API |
+|---|---|---|
+| Início - Projetos | Mostra os projetos atualizados do banco de dados. | Mostra os projetos de uma cópia de reserva, com um aviso de que podem estar desatualizados. |
+| Início - Catálogo | Mostra as tecnologias cadastradas no banco de dados. | Apresenta uma mensagem de erro ao carregar as tecnologias. |
+| Início - Contato | O formulário funciona localmente, sem depender da API. | Continua funcionando normalmente, pois não depende da API. |
+| Gestão | Permite realizar login, cadastrar, editar e excluir projetos. | A tela abre, mas não é possível realizar as operações que dependem da API. |
+| Página Não Encontrada | Funciona normalmente. | Funciona normalmente, pois não depende da API. |
+
+### Cópia de reserva
+
+A cópia de reserva dos projetos está no arquivo
+`portfolio-react/public/projetos.json`. Quando a API não responde,
+o site carrega os projetos desse arquivo e apresenta um aviso
+informando que os dados podem estar desatualizados.
+
+### Endereço da API
+
+O endereço da API está definido no arquivo `.env`, através da
+variável `VITE_API_URL`, que é utilizada no arquivo `src/api.js`.
+Caso o endereço seja alterado, é necessário gerar uma nova
+versão do front-end e publicar novamente o site.
