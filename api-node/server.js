@@ -9,11 +9,11 @@ const app = express();
 const PORTA = 3000;
 // A chave que assina os tokens. Fica aqui ao ate a aula 29.
 const SEGREDO = 'piso-na-cara-do-inimigo-de-bota-preta-cano-alto-com-salto-fino.';
-// Permite que o front-end nas portas 5173 e 8080 acesse a API
 app.use(cors({
     origin: [
         'https://solid-waddle-696p4pwx799qf55r4-5173.app.github.dev',
-        'https://solid-waddle-696p4pwx799qf55r4-8080.app.github.dev'
+        'https://solid-waddle-696p4pwx799qf55r4-8080.app.github.dev',
+        'https://gabrielabomfati.github.io'
     ],
     credentials: true
 }));
